@@ -1,0 +1,83 @@
+## ---------------------------
+## WINDOWS
+## ---------------------------
+Thumbs.db
+ehthumbs.db
+$RECYCLE.BIN/
+*.lnk
+
+
+## ---------------------------
+## VISUAL STUDIO
+## ---------------------------
+.vs/
+*.user
+*.suo
+*.cache
+*.sln.docstates
+
+# Build output
+bin/
+obj/
+[Ll]og/
+
+
+## ---------------------------
+## VISUAL STUDIO CODE
+## ---------------------------
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+.history/
+*.code-workspace
+
+
+## ---------------------------
+## DOTNET / ASP.NET CORE
+## ---------------------------
+# Build + Publish
+bin/
+obj/
+out/
+
+# Environment configs
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.json
+*.local.json
+*.secrets.json
+
+# Secret storage (dotnet user-secrets)
+**/secrets.json
+
+# EF Core migrations
+Migrations/
+
+# Scaffolding
+ScaffoldingReadMe.txt
+
+
+## ---------------------------
+## PACKAGE MANAGERS
+## ---------------------------
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+*.nuspec
+
+## If using NPM for bundling (optional)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+
+## ---------------------------
+## LOGS
+## ---------------------------
+*.log
+logs/
+LogFiles/

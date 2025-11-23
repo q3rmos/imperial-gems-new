@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Imperial Gems</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- App Scripts -->
+    <script defer src="./js/api.js"></script>
+    <script defer src="./js/authStore.js"></script>
+    <script defer src="./js/productStore.js"></script>
+    <script defer src="./js/cartStore.js"></script>
+    <script defer src="./js/adminStore.js"></script>
+    <script defer src="./js/main.js"></script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen" x-data>
+    <!-- Layout Container -->
+    <div class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between gap-4">
+            <div class="flex items-baseline gap-3">
+                <h1 class="text-2xl font-semibold tracking-wide">Imperial Gems</h1>
+                <span class="text-xs text-slate-400">Online Store</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Cart Button -->
+                <button
+                    class="relative px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-sm flex items-center gap-2"
+                    @click="$store.cart.toggleDrawer()">
+                    <span>Cart</span>
+                    <span class="bg-emerald-500 text-slate-950 text-xs px-2 py-0.5 rounded-full"
+                          x-text="$store.cart.items.length"></span>
+                </button>
+
+                <!-- If not logged in -->
+                <template x-if="!$store.auth.isAuthenticated">
+                    <div class="flex gap-2">
+                        <button
+                            class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-xs"
+                            @click="$store.auth.showLogin = true">
+                            Sign in
+                        </button>
+                        <button
+                            class="px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-xs text-slate-950"
+                            @click="$store.auth.showRegister = true">
+                            Sign up
+                        </button>
+                    </div>
+                </template>
+
+                <!-- If logged in -->
+                <template x-if="$store.auth.isAuthenticated">
+                    <div class="flex items-center gap-3 text-xs">
+                        <div class="flex flex-col">
+                            <span class="text-slate-300" x-text="$store.auth.login"></span>
+                            <span class="text-emerald-400" x-show="$store.auth.isAdmin">(admin)</span>
+                        </div>
+                        <button
+                            class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-red-500 hover:text-white"
+                            @click="$store.auth.logout(); $store.cart.clearLocal();">
+                            Logout
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+            <!-- Filters -->
+            <section class="lg:col-span-1 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <h2 class="text-sm font-semibold mb-1">Filters</h2>
+
+                <label class="block text-xs text-slate-400">
+                    Search
+                    <input type="text"
+                           class="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                           x-model="$store.products.filters.q"
+                           @input.debounce.400="$store.products.load()"
+                           placeholder="Name, SKU, gemstone..." />
+                </label>
+
+                <label class="block text-xs text-slate-400">
+                    Category
+                    <input type="text"
+                           class="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                           x-model="$store.products.filters.category"
+                           @change="$store.products.load()"
+                           placeholder="ring, necklace..." />
+                </label>
+
+                <label class="block text-xs text-slate-400">
+                    Metal
+                    <input type="text"
+                           class="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                           x-model="$store.products.filters.metal"
+                           @change="$store.products.load()"
+                           placeholder="gold, silver..." />
+                </label>
+
+                <div class="flex gap-2">
+                    <label class="flex-1 block text-xs text-slate-400">
+                        Min price
+                        <input type="number"
+                               class="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                               x-model.number="$store.products.filters.min"
+                               @change="$store.products.load()" />
+                    </label>
+                    <label class="flex-1 block text-xs text-slate-400">
+                        Max price
+                        <input type="number"
+                               class="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                               x-model.number="$store.products.filters.max"
+                               @change="$store.products.load()" />
+                    </label>
+                </div>
+
+                <label class="block text-xs text-slate-400">
+                    Sort by
+                    <select
+                        class="mt-1 w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs"
+                        x-model="$store.products.filters.sort"
+                        @change="$store.products.load()">
+                        <option value="">Default</option>
+                        <option value="price">Price ↑</option>
+                        <option value="-price">Price ↓</option>
+                        <option value="-created">Newest</option>
+                        <option value="created">Oldest</option>
+                    </select>
+                </label>
+
+                <button
+                    class="mt-2 w-full px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs"
+                    @click="$store.products.resetFilters()">
+                    Reset filters
+                </button>
+
+                <!-- Admin Panel Toggle -->
+                <div x-show="$store.auth.isAdmin" class="pt-4 mt-4 border-t border-slate-800">
+                    <button
+                        class="w-full px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs text-slate-950 font-semibold"
+                        @click="$store.admin.toggle()">
+                        Toggle admin panel
+                    </button>
+                </div>
+            </section>
+
+            <!-- Products List -->
+            <section class="lg:col-span-3 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-sm font-semibold">Products</h2>
+                    <span class="text-[10px] text-slate-400"
+                          x-text="`Found ${$store.products.total} items`"></span>
+                </div>
+
+                <!-- Loading -->
+                <div x-show="$store.products.loading" class="text-xs text-slate-400">
+                    Loading products...
+                </div>
+
+                <!-- Products Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"
+                     x-show="!$store.products.loading">
+                    <template x-for="p in $store.products.items" :key="p.id">
+                        <article class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
+                            <div class="aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center">
+                                <img :src="p.mainImageUrl || 'https://via.placeholder.com/300x200?text=No+Image'"
+                                     alt=""
+                                     class="w-full h-full object-cover" />
+                            </div>
+                            <h3 class="text-xs font-semibold line-clamp-2" x-text="p.name"></h3>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] text-slate-400" x-text="p.sku"></span>
+                                <span class="text-xs font-semibold text-emerald-400" x-text="`$${p.price}`"></span>
+                            </div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-500">
+                                <span x-text="p.metal"></span>
+                                <span x-text="p.gemstone"></span>
+                                <span x-text="p.size"></span>
+                            </div>
+
+                            <button
+                                class="mt-1 w-full px-2 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[10px] text-slate-950 font-semibold"
+                                @click="$store.cart.add(p.id)">
+                                Add to cart
+                            </button>
+                        </article>
+                    </template>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex justify-end items-center gap-2 text-[10px]" x-show="$store.products.total > $store.products.pageSize">
+                    <button
+                        class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800"
+                        :disabled="$store.products.page <= 1"
+                        @click="$store.products.prevPage()">
+                        Prev
+                    </button>
+                    <span x-text="`Page ${$store.products.page}`"></span>
+                    <button
+                        class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800"
+                        :disabled="!$store.products.hasMore()"
+                        @click="$store.products.nextPage()">
+                        Next
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Admin Panel -->
+        <section
+            x-show="$store.auth.isAdmin && $store.admin.open"
+            x-transition
+            class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold">Admin: Add product</h2>
+                <button class="text-[10px] text-slate-400 hover:text-red-400" @click="$store.admin.toggle()">
+                    Close
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-[10px]">
+                <input x-model="$store.admin.form.sku" placeholder="SKU"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input x-model="$store.admin.form.name" placeholder="Name"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 col-span-2" />
+                <input x-model="$store.admin.form.category" placeholder="Category"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input x-model="$store.admin.form.metal" placeholder="Metal"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input x-model="$store.admin.form.color" placeholder="Color"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input x-model="$store.admin.form.gemstone" placeholder="Gemstone"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input x-model="$store.admin.form.gemCut" placeholder="Gem cut"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input type="number" step="0.01" x-model.number="$store.admin.form.gemCarat" placeholder="Gem carat"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input x-model="$store.admin.form.size" placeholder="Size"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input type="number" step="0.01" x-model.number="$store.admin.form.weightGr" placeholder="Weight (g)"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input type="number" step="1" x-model.number="$store.admin.form.price" placeholder="Price"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input type="number" x-model.number="$store.admin.form.stock" placeholder="Stock"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800" />
+                <input x-model="$store.admin.form.mainImageUrl" placeholder="Main image URL"
+                       class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 col-span-2" />
+            </div>
+
+            <div class="flex items-center gap-3 text-[10px] mt-2">
+                <button
+                    class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold"
+                    @click="$store.admin.createProduct()">
+                    Save product
+                </button>
+                <span class="text-slate-400" x-text="$store.admin.message"></span>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Cart Drawer -->
+    <div
+        class="fixed inset-y-0 right-0 w-80 bg-slate-950/95 border-l border-slate-800 p-4 flex flex-col gap-3 transform transition-transform"
+        :class="$store.cart.open ? 'translate-x-0' : 'translate-x-full'">
+
+        <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">Your cart</h2>
+            <button class="text-[10px] text-slate-400 hover:text-red-400"
+                    @click="$store.cart.toggleDrawer()">
+                Close
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto space-y-2 text-[10px]">
+            <template x-if="$store.cart.items.length === 0">
+                <p class="text-slate-500">Your cart is empty.</p>
+            </template>
+
+            <template x-for="item in $store.cart.items" :key="item.productId">
+                <div class="flex justify-between items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-xl px-2 py-1.5">
+                    <div class="flex flex-col">
+                        <span class="font-semibold" x-text="item.name"></span>
+                        <span class="text-slate-400" x-text="`SKU: ${item.sku}`"></span>
+                        <span class="text-slate-400" x-text="`Qty: ${item.qty}`"></span>
+                    </div>
+                    <div class="flex flex-col items-end gap-1">
+                        <span class="font-semibold text-emerald-400" x-text="`$${item.subtotal.toFixed(2)}`"></span>
+                        <button
+                            class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-red-500 hover:text-white"
+                            @click="$store.cart.remove(item.productId)">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 space-y-2 text-[10px]">
+            <div class="flex justify-between">
+                <span class="text-slate-400">Total:</span>
+                <span class="font-semibold text-emerald-400"
+                      x-text="`$${$store.cart.total.toFixed(2)}`"></span>
+            </div>
+
+            <button
+                class="w-full px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold disabled:opacity-40"
+                :disabled="!$store.auth.isAuthenticated || $store.cart.items.length === 0"
+                @click="$store.cart.checkout()">
+                Checkout
+            </button>
+
+            <p class="text-[9px] text-slate-500" x-show="!$store.auth.isAuthenticated">
+                Please sign in to place an order.
+            </p>
+
+            <p class="text-[9px]"
+                x-show="$store.cart.message"
+                :class="$store.cart.isError ? 'text-red-400' : 'text-emerald-400'"
+                x-text="$store.cart.message">
+            </p>
+        </div>
+    </div>
+
+    <!-- Auth Modals -->
+    <!-- Login Modal -->
+    <div x-show="$store.auth.showLogin" x-transition
+         class="fixed inset-0 bg-black/70 flex items-center justify-center">
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 w-full max-w-xs space-y-3 text-[10px]">
+            <div class="flex justify-between items-center">
+                <h2 class="text-sm font-semibold">Sign in</h2>
+                <button class="text-slate-400 hover:text-red-400"
+                        @click="$store.auth.showLogin = false">
+                    Close
+                </button>
+            </div>
+
+            <input type="text" placeholder="Login"
+                   x-model="$store.auth.loginForm.login"
+                   class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800" />
+            <input type="password" placeholder="Password"
+                   x-model="$store.auth.loginForm.password"
+                   class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800" />
+
+            <button
+                class="w-full px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold"
+                @click="$store.auth.loginUser()">
+                Sign in
+            </button>
+
+            <p class="text-slate-400" x-text="$store.auth.message"></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div x-show="$store.auth.showRegister" x-transition
+         class="fixed inset-0 bg-black/70 flex items-center justify-center">
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 w-full max-w-xs space-y-3 text-[10px]">
+            <div class="flex justify-between items-center">
+                <h2 class="text-sm font-semibold">Sign up</h2>
+                <button class="text-slate-400 hover:text-red-400"
+                        @click="$store.auth.showRegister = false">
+                    Close
+                </button>
+            </div>
+
+            <input type="text" placeholder="Login"
+                   x-model="$store.auth.registerForm.login"
+                   class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800" />
+            <input type="password" placeholder="Password"
+                   x-model="$store.auth.registerForm.password"
+                   class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-800" />
+
+            <button
+                class="w-full px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold"
+                @click="$store.auth.registerUser()">
+                Sign up
+            </button>
+
+            <p class="text-slate-400" x-text="$store.auth.message"></p>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36616.10
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ImperialGems", "backend\ImperialGems.csproj", "{AA396C53-6FB4-50A7-C762-26B5DA5FED69}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AA396C53-6FB4-50A7-C762-26B5DA5FED69}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AA396C53-6FB4-50A7-C762-26B5DA5FED69}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AA396C53-6FB4-50A7-C762-26B5DA5FED69}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AA396C53-6FB4-50A7-C762-26B5DA5FED69}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {933BC61E-FFF5-42B2-A0B6-76622BF1E8C6}
+	EndGlobalSection
+EndGlobal
