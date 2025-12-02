@@ -53,9 +53,6 @@ appsettings.*.json
 # Secret storage (dotnet user-secrets)
 **/secrets.json
 
-# EF Core migrations
-Migrations/
-
 # Scaffolding
 ScaffoldingReadMe.txt
 
