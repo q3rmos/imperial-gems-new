@@ -135,4 +135,4 @@ You can store these in:
 ## 💬 Author
 
 - **GitHub:** [@q3rmos](https://github.com/q3rmos)  
-- **Telegram:** [@q3rmos](https://t.me/q3rmos)
+- **Telegram:** [@nwordbypass](https://t.me/nwordbypass)
