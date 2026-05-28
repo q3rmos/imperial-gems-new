@@ -67,6 +67,8 @@ imperial-gems-new/
 
 ## ⚙️ Getting Started
 
+🐳 Docker Hub: https://hub.docker.com/u/q3rmos
+
 ### ✅ Prerequisites
 
 - [.NET SDK](https://dotnet.microsoft.com/en-us/download) installed  
@@ -134,5 +136,5 @@ You can store these in:
 
 ## 💬 Author
 
-- **GitHub:** [@q3rmos](https://github.com/q3rmos)  
+- **GitHub:** [digrokov](https://github.com/digrokov)  
 - **Telegram:** [@nwordbypass](https://t.me/nwordbypass)
